@@ -106,6 +106,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script type="module" src="js/firebase-config.js"></script>
+<script type="module" src="js/auth.js"></script>
 </head>
 <body>
 <style>
@@ -1335,7 +1337,7 @@ section[id], article[id] {
       <a href="#precos">Preços</a>
     </div>
 
-    <a href="dashboard.html" class="btn btn-primary btn-sm nav-cta">Entrar</a>
+    <a href="login.html" class="btn btn-primary btn-sm nav-cta" id="btnEntrarPublico">Entrar</a>
 
     <button class="nav-toggle" id="navToggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="mobileMenu">
       <span></span><span></span><span></span>
@@ -1349,7 +1351,7 @@ section[id], article[id] {
   <a href="#rifa">Rifa</a>
   <a href="#precos">Preços</a>
   <a href="#faq">Dúvidas</a>
-  <a href="dashboard.html" class="btn btn-primary btn-block">Entrar</a>
+  <a href="login.html" class="btn btn-primary btn-block" id="btnEntrarPublicoMobile">Entrar</a>
 </div>
 
 <main id="main">

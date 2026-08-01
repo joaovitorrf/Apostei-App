@@ -664,8 +664,10 @@ table.data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; mi
 
 .confirm-input-nome { margin: 1rem 0; }
 </style>
+<script type="module" src="js/firebase-config.js"></script>
+<script type="module" src="js/auth.js"></script>
 </head>
-<body data-page="dashboard">
+<body data-page="dashboard" data-protected="true">
 <a href="#main" class="skip-link">Pular para o conteúdo</a>
 <nav class="navbar" id="navbar">
   <div class="container">
@@ -1064,10 +1066,12 @@ function estaLogado() {
   try { return !!localStorage.getItem('apostei_user'); } catch (e) { return false; }
 }
 function iniciarSessaoMock() {
-  try { localStorage.setItem('apostei_user', JSON.stringify(MOCK_USER)); } catch (e) {}
+  // Fase 2: login real com Google via Firebase (nome mantido por compatibilidade com o resto do código)
+  return window.AposteiAuth.signInWithGoogle();
 }
 function encerrarSessaoMock() {
-  try { localStorage.removeItem('apostei_user'); } catch (e) {}
+  // Fase 2: logout real do Firebase (nome mantido por compatibilidade com o resto do código)
+  return window.AposteiAuth.signOutUser();
 }
 
 /* ---------- Formatação ---------- */

@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0D1117">
+
+<title>Entrar ou criar conta — Apostei.app</title>
+<meta name="description" content="Entre ou crie sua conta grátis na Apostei.app pra criar bolões e rifas e receber direto no seu PIX.">
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="https://apostei.app/login.html">
+<link rel="icon" type="image/png" href="img/favicon.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --verde:        #00A754;
+  --verde-escuro: #007A3D;
+  --verde-claro:  #E8F9F0;
+  --neon:         #AAFF57;
+  --preto:        #0D1117;
+  --cinza-escuro: #2D3748;
+  --cinza:        #718096;
+  --cinza-claro:  #F7FAFC;
+  --branco:       #FFFFFF;
+  --linha-clara:  rgba(255,255,255,0.08);
+  --borda:        #E2E8F0;
+  --vermelho:     #E53E3E;
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --radius-card: 20px;
+  --radius-btn: 10px;
+  --radius-input: 10px;
+  --shadow-modal: 0 24px 64px rgba(13,17,23,0.4);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; font-family: var(--font-body);
+  background: radial-gradient(1200px 600px at 50% -10%, rgba(0,167,84,0.25), transparent),
+              var(--preto);
+  color: var(--preto);
+  display: flex; flex-direction: column; align-items: center;
+  padding: 2rem 1.25rem 3rem;
+}
+a { color: inherit; text-decoration: none; }
+h1, h2 { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.01em; }
+button { font-family: inherit; cursor: pointer; }
+
+.topo { display: flex; align-items: center; gap: 0.6rem; margin: 0.5rem 0 2rem; }
+.topo img { height: 28px; width: auto; filter: brightness(0) invert(1); }
+.topo span { font-family: var(--font-display); font-weight: 700; color: var(--branco); font-size: 1.15rem; }
+
+.card {
+  width: 100%; max-width: 440px; background: var(--branco);
+  border-radius: var(--radius-card); box-shadow: var(--shadow-modal);
+  padding: 2rem 1.75rem 1.75rem;
+}
+@media (min-width: 480px) { .card { padding: 2.5rem 2.25rem 2rem; } }
+
+.tabs { display: flex; background: var(--cinza-claro); border-radius: 100px; padding: 4px; margin-bottom: 1.6rem; }
+.tab-btn {
+  flex: 1; border: none; background: transparent; padding: 0.65rem 1rem;
+  border-radius: 100px; font-weight: 600; font-size: 0.9rem; color: var(--cinza);
+  transition: all 0.2s ease;
+}
+.tab-btn.active { background: var(--preto); color: var(--branco); }
+
+.painel { display: none; }
+.painel.active { display: block; }
+
+h1.titulo { font-size: 1.4rem; margin: 0 0 0.3rem; }
+p.subtitulo { color: var(--cinza); font-size: 0.9rem; margin: 0 0 1.5rem; }
+
+.google-btn {
+  width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.6rem;
+  background: var(--branco); border: 1.5px solid var(--borda); border-radius: var(--radius-btn);
+  padding: 0.85rem 1rem; font-weight: 600; font-size: 0.92rem; color: var(--preto);
+  transition: all 0.2s ease;
+}
+.google-btn:hover:not(:disabled) { border-color: var(--cinza-escuro); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+.google-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.divisor { display: flex; align-items: center; gap: 0.8rem; margin: 1.4rem 0; color: var(--cinza); font-size: 0.8rem; }
+.divisor::before, .divisor::after { content: ''; flex: 1; height: 1px; background: var(--borda); }
+
+.field { margin-bottom: 1.1rem; }
+.field label { display: block; font-size: 0.83rem; font-weight: 600; color: var(--cinza-escuro); margin-bottom: 0.4rem; }
+.field-error { font-size: 0.78rem; color: var(--vermelho); margin-top: 0.35rem; min-height: 1em; }
+.input, select.input {
+  width: 100%; padding: 0.8rem 1rem; border-radius: var(--radius-input);
+  border: 1.5px solid var(--borda); background: var(--branco); font-size: 0.93rem;
+  color: var(--preto); font-family: inherit; transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.input:focus { outline: none; border-color: var(--verde); box-shadow: 0 0 0 3px rgba(0,167,84,0.15); }
+.input.invalid { border-color: var(--vermelho); }
+select.input {
+  appearance: none; -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23718096' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 1rem center; padding-right: 2.4rem; cursor: pointer;
+}
+.field-row { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+@media (min-width: 420px) { .field-row.two { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 420px) { .field-row.three { grid-template-columns: 1.4fr 0.8fr 1fr; } }
+
+.checkbox-row { display: flex; align-items: flex-start; gap: 0.6rem; cursor: pointer; margin: 1.2rem 0 1.4rem; }
+.checkbox-row input { margin-top: 3px; }
+.checkbox-row span { font-size: 0.82rem; color: var(--cinza-escuro); line-height: 1.4; }
+.checkbox-row a { color: var(--verde); font-weight: 600; }
+
+.btn-primary {
+  width: 100%; background: var(--verde); color: var(--branco); border: none;
+  border-radius: var(--radius-btn); padding: 0.9rem 1rem; font-weight: 700; font-size: 0.95rem;
+  box-shadow: 0 4px 14px rgba(0,167,84,0.25); transition: all 0.2s ease;
+  display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+}
+.btn-primary:hover:not(:disabled) { background: var(--verde-escuro); transform: translateY(-1px); }
+.btn-primary:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+
+.link-esqueci { display: block; text-align: right; font-size: 0.82rem; color: var(--verde); font-weight: 600; margin: -0.4rem 0 1.2rem; }
+
+.spinner { width: 16px; height: 16px; border-radius: 50%; border: 2.2px solid rgba(255,255,255,0.4); border-top-color: currentColor; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.msg-erro {
+  background: #FFF5F5; border: 1px solid #FED7D7; color: var(--vermelho);
+  border-radius: var(--radius-input); padding: 0.75rem 1rem; font-size: 0.85rem; margin-bottom: 1.1rem; display: none;
+}
+.msg-erro.show { display: block; }
+
+.rodape-card { text-align: center; margin-top: 1.5rem; font-size: 0.83rem; color: var(--cinza); }
+.rodape-legal { text-align: center; margin-top: 1.5rem; font-size: 0.78rem; color: rgba(255,255,255,0.55); max-width: 420px; }
+.rodape-legal a { color: rgba(255,255,255,0.8); text-decoration: underline; }
+.voltar-home { color: rgba(255,255,255,0.7); font-size: 0.85rem; margin-bottom: 1.2rem; display: inline-flex; align-items: center; gap: 0.4rem; }
+</style>
+</head>
+<body>
+
+<a class="voltar-home" href="index.html">← Voltar pro site</a>
+<div class="topo">
+  <img src="img/logo.png" alt="Apostei.app">
+  <span>Apostei.app</span>
+</div>
+
+<div class="card">
+  <div class="tabs">
+    <button class="tab-btn active" id="tabEntrar" type="button">Entrar</button>
+    <button class="tab-btn" id="tabCriar" type="button">Criar conta</button>
+  </div>
+
+  <!-- ================= PAINEL: ENTRAR ================= -->
+  <div class="painel active" id="painelEntrar">
+    <h1 class="titulo">Bem-vindo de volta 👋</h1>
+    <p class="subtitulo">Entre pra ver suas campanhas e sua grana.</p>
+
+    <div class="msg-erro" id="erroEntrar"></div>
+
+    <button class="google-btn" id="btnGoogleEntrar" type="button">
+      <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.99.66-2.25 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.85A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.84 14.09A6.6 6.6 0 0 1 5.5 12c0-.73.12-1.43.34-2.09V7.06H2.18A11 11 0 0 0 1 12c0 1.78.43 3.46 1.18 4.94l3.66-2.85z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1A11 11 0 0 0 2.18 7.06l3.66 2.85C6.71 7.31 9.14 5.38 12 5.38z"/></svg>
+      <span id="txtGoogleEntrar">Continuar com Google</span>
+    </button>
+
+    <div class="divisor">ou entre com email</div>
+
+    <form id="formEntrar" novalidate>
+      <div class="field">
+        <label for="loginEmail">Email</label>
+        <input class="input" type="email" id="loginEmail" autocomplete="email" required>
+        <div class="field-error" id="erroLoginEmail"></div>
+      </div>
+      <div class="field" style="margin-bottom:0.4rem;">
+        <label for="loginSenha">Senha</label>
+        <input class="input" type="password" id="loginSenha" autocomplete="current-password" required>
+        <div class="field-error" id="erroLoginSenha"></div>
+      </div>
+      <a class="link-esqueci" id="linkEsqueci" href="#">Esqueci minha senha</a>
+      <button class="btn-primary" id="btnEntrarSubmit" type="submit">
+        <span id="txtEntrarSubmit">Entrar</span>
+      </button>
+    </form>
+
+    <p class="rodape-card">Não tem conta? <a href="#" id="linkIrCriar" style="color:var(--verde); font-weight:700;">Criar agora</a></p>
+  </div>
+
+  <!-- ================= PAINEL: CRIAR CONTA ================= -->
+  <div class="painel" id="painelCriar">
+    <h1 class="titulo">Criar sua conta</h1>
+    <p class="subtitulo">Leva menos de 1 minuto.</p>
+
+    <div class="msg-erro" id="erroCriar"></div>
+
+    <button class="google-btn" id="btnGoogleCriar" type="button" style="margin-bottom:0.2rem;">
+      <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.99.66-2.25 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.85A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.84 14.09A6.6 6.6 0 0 1 5.5 12c0-.73.12-1.43.34-2.09V7.06H2.18A11 11 0 0 0 1 12c0 1.78.43 3.46 1.18 4.94l3.66-2.85z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1A11 11 0 0 0 2.18 7.06l3.66 2.85C6.71 7.31 9.14 5.38 12 5.38z"/></svg>
+      <span id="txtGoogleCriar">Continuar com Google</span>
+    </button>
+    <div class="divisor">ou crie com email</div>
+
+    <form id="formCriar" novalidate>
+      <div class="field">
+        <label for="suNome">Nome completo</label>
+        <input class="input" type="text" id="suNome" autocomplete="name" required>
+      </div>
+      <div class="field-row two">
+        <div class="field">
+          <label for="suEmail">Email</label>
+          <input class="input" type="email" id="suEmail" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="suTelefone">Telefone</label>
+          <input class="input" type="tel" id="suTelefone" placeholder="(00) 00000-0000" autocomplete="tel" required>
+        </div>
+      </div>
+      <div class="field-row two">
+        <div class="field">
+          <label for="suSenha">Senha</label>
+          <input class="input" type="password" id="suSenha" autocomplete="new-password" required>
+        </div>
+        <div class="field">
+          <label for="suConfirmarSenha">Confirmar senha</label>
+          <input class="input" type="password" id="suConfirmarSenha" autocomplete="new-password" required>
+        </div>
+      </div>
+      <div class="field-error" id="erroSenhaMatch"></div>
+
+      <div class="field-row two">
+        <div class="field">
+          <label for="suCep">CEP</label>
+          <input class="input" type="text" id="suCep" placeholder="00000-000" inputmode="numeric" required>
+        </div>
+        <div class="field">
+          <label for="suEndereco">Endereço</label>
+          <input class="input" type="text" id="suEndereco" required>
+        </div>
+      </div>
+      <div class="field-row two">
+        <div class="field">
+          <label for="suCidade">Cidade</label>
+          <input class="input" type="text" id="suCidade" required>
+        </div>
+        <div class="field">
+          <label for="suEstado">Estado</label>
+          <select class="input" id="suEstado" required>
+            <option value="">UF</option>
+            <option>AC</option><option>AL</option><option>AP</option><option>AM</option>
+            <option>BA</option><option>CE</option><option>DF</option><option>ES</option>
+            <option>GO</option><option>MA</option><option>MT</option><option>MS</option>
+            <option>MG</option><option>PA</option><option>PB</option><option>PR</option>
+            <option>PE</option><option>PI</option><option>RJ</option><option>RN</option>
+            <option>RS</option><option>RO</option><option>RR</option><option>SC</option>
+            <option>SP</option><option>SE</option><option>TO</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="suTermos" required>
+        <span>Li e aceito os <a href="termos-de-uso.html" target="_blank">Termos de Uso</a> e a <a href="politica-de-privacidade.html" target="_blank">Política de Privacidade</a>.</span>
+      </label>
+
+      <button class="btn-primary" id="btnCriarSubmit" type="submit">
+        <span id="txtCriarSubmit">Criar conta</span>
+      </button>
+    </form>
+
+    <p class="rodape-card">Já tem conta? <a href="#" id="linkIrEntrar" style="color:var(--verde); font-weight:700;">Entrar</a></p>
+  </div>
+</div>
+
+<p class="rodape-legal">
+  Ao continuar, você concorda com os <a href="termos-de-uso.html">Termos de Uso</a> e a
+  <a href="politica-de-privacidade.html">Política de Privacidade</a> da Apostei.app.
+</p>
+
+<script type="module" src="js/firebase-config.js"></script>
+<script type="module" src="js/auth.js"></script>
+<script type="module">
+  // Espera window.AposteiAuth existir (o módulo auth.js roda antes deste, então já deve estar pronto,
+  // mas o listener onAuthStateChanged é assíncrono — então não redirecionamos daqui, quem cuida
+  // disso é o próprio auth.js quando detecta usuário já logado + perfil já existente).
+  document.addEventListener('apostei:auth-ready', (ev) => {
+    const { user, perfil } = ev.detail || {};
+    if (user && perfil) {
+      const params = new URLSearchParams(location.search);
+      const destino = params.get('redirect') || 'dashboard.html';
+      window.location.replace(destino);
+    }
+  });
+
+  const MENSAGENS_ERRO = {
+    'auth/invalid-email': 'Email inválido.',
+    'auth/user-not-found': 'Não encontramos conta com esse email.',
+    'auth/wrong-password': 'Senha incorreta.',
+    'auth/invalid-credential': 'Email ou senha incorretos.',
+    'auth/email-already-in-use': 'Já existe uma conta com esse email. Tente entrar.',
+    'auth/weak-password': 'A senha precisa ter pelo menos 6 caracteres.',
+    'auth/popup-closed-by-user': 'Login cancelado.',
+    'auth/network-request-failed': 'Falha de conexão. Verifique sua internet.',
+    'auth/too-many-requests': 'Muitas tentativas. Aguarde um pouco e tente de novo.'
+  };
+  function mensagemErro(e) {
+    return MENSAGENS_ERRO[e?.code] || 'Algo deu errado. Tente novamente.';
+  }
+  function mostrarErro(elId, texto) {
+    const el = document.getElementById(elId);
+    el.textContent = texto;
+    el.classList.add('show');
+  }
+  function esconderErro(elId) {
+    document.getElementById(elId).classList.remove('show');
+  }
+
+  function destinoPosLogin() {
+    const params = new URLSearchParams(location.search);
+    return params.get('redirect') || 'dashboard.html';
+  }
+
+  // ---------- Tabs ----------
+  const tabEntrar = document.getElementById('tabEntrar');
+  const tabCriar = document.getElementById('tabCriar');
+  const painelEntrar = document.getElementById('painelEntrar');
+  const painelCriar = document.getElementById('painelCriar');
+  function irParaEntrar() {
+    tabEntrar.classList.add('active'); tabCriar.classList.remove('active');
+    painelEntrar.classList.add('active'); painelCriar.classList.remove('active');
+  }
+  function irParaCriar() {
+    tabCriar.classList.add('active'); tabEntrar.classList.remove('active');
+    painelCriar.classList.add('active'); painelEntrar.classList.remove('active');
+  }
+  tabEntrar.addEventListener('click', irParaEntrar);
+  tabCriar.addEventListener('click', irParaCriar);
+  document.getElementById('linkIrCriar').addEventListener('click', (e) => { e.preventDefault(); irParaCriar(); });
+  document.getElementById('linkIrEntrar').addEventListener('click', (e) => { e.preventDefault(); irParaEntrar(); });
+  if (new URLSearchParams(location.search).get('modo') === 'criar') irParaCriar();
+
+  // ---------- Google (painel Entrar) ----------
+  async function fazerLoginGoogle(botao, textoEl, textoOriginal) {
+    botao.disabled = true;
+    textoEl.innerHTML = '<span class="spinner"></span>';
+    try {
+      const { precisaCompletarCadastro } = await window.AposteiAuth.signInWithGoogle();
+      if (precisaCompletarCadastro) {
+        window.location.href = 'completar-cadastro.html' + location.search;
+      } else {
+        window.location.href = destinoPosLogin();
+      }
+    } catch (e) {
+      if (e.code !== 'auth/popup-closed-by-user') {
+        mostrarErro('erroEntrar', mensagemErro(e));
+        mostrarErro('erroCriar', mensagemErro(e));
+      }
+      botao.disabled = false;
+      textoEl.textContent = textoOriginal;
+    }
+  }
+  document.getElementById('btnGoogleEntrar').addEventListener('click', () => {
+    esconderErro('erroEntrar');
+    fazerLoginGoogle(document.getElementById('btnGoogleEntrar'), document.getElementById('txtGoogleEntrar'), 'Continuar com Google');
+  });
+  document.getElementById('btnGoogleCriar').addEventListener('click', () => {
+    esconderErro('erroCriar');
+    fazerLoginGoogle(document.getElementById('btnGoogleCriar'), document.getElementById('txtGoogleCriar'), 'Continuar com Google');
+  });
+
+  // ---------- Form: Entrar com email/senha ----------
+  document.getElementById('formEntrar').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    esconderErro('erroEntrar');
+    const email = document.getElementById('loginEmail').value.trim();
+    const senha = document.getElementById('loginSenha').value;
+    const btn = document.getElementById('btnEntrarSubmit');
+    const txt = document.getElementById('txtEntrarSubmit');
+    btn.disabled = true; txt.innerHTML = '<span class="spinner"></span>';
+    try {
+      await window.AposteiAuth.signInWithEmail(email, senha);
+      window.location.href = destinoPosLogin();
+    } catch (e) {
+      mostrarErro('erroEntrar', mensagemErro(e));
+      btn.disabled = false; txt.textContent = 'Entrar';
+    }
+  });
+
+  // ---------- Esqueci minha senha ----------
+  document.getElementById('linkEsqueci').addEventListener('click', async (e) => {
+    e.preventDefault();
+    esconderErro('erroEntrar');
+    const email = document.getElementById('loginEmail').value.trim();
+    if (!email) { mostrarErro('erroEntrar', 'Digite seu email acima primeiro, aí clique de novo em "Esqueci minha senha".'); return; }
+    try {
+      await window.AposteiAuth.resetPassword(email);
+      mostrarErro('erroEntrar', 'Te mandamos um link pra redefinir a senha. Confira seu email.');
+      document.getElementById('erroEntrar').style.background = '#E8F9F0';
+      document.getElementById('erroEntrar').style.color = '#007A3D';
+      document.getElementById('erroEntrar').style.borderColor = '#B8ECD1';
+    } catch (e) {
+      mostrarErro('erroEntrar', mensagemErro(e));
+    }
+  });
+
+  // ---------- CEP autofill (ViaCEP) ----------
+  document.getElementById('suCep').addEventListener('blur', async (e) => {
+    const cep = e.target.value.replace(/\D/g, '');
+    if (cep.length !== 8) return;
+    try {
+      const resp = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+      const data = await resp.json();
+      if (!data.erro) {
+        if (data.logradouro) document.getElementById('suEndereco').value = data.logradouro;
+        if (data.localidade) document.getElementById('suCidade').value = data.localidade;
+        if (data.uf) document.getElementById('suEstado').value = data.uf;
+      }
+    } catch (err) { /* CEP manual mesmo, sem problema */ }
+  });
+
+  // ---------- Form: Criar conta com email/senha ----------
+  document.getElementById('formCriar').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    esconderErro('erroCriar');
+    esconderErro('erroSenhaMatch');
+
+    const dados = {
+      nome: document.getElementById('suNome').value.trim(),
+      email: document.getElementById('suEmail').value.trim(),
+      telefone: document.getElementById('suTelefone').value.trim(),
+      senha: document.getElementById('suSenha').value,
+      cep: document.getElementById('suCep').value.trim(),
+      endereco: document.getElementById('suEndereco').value.trim(),
+      cidade: document.getElementById('suCidade').value.trim(),
+      estado: document.getElementById('suEstado').value,
+      aceitouTermos: document.getElementById('suTermos').checked
+    };
+    const confirmarSenha = document.getElementById('suConfirmarSenha').value;
+
+    if (dados.senha !== confirmarSenha) {
+      mostrarErro('erroSenhaMatch', 'As senhas não são iguais.');
+      return;
+    }
+    if (dados.senha.length < 6) {
+      mostrarErro('erroSenhaMatch', 'A senha precisa ter pelo menos 6 caracteres.');
+      return;
+    }
+    if (!dados.aceitouTermos) {
+      mostrarErro('erroCriar', 'Você precisa aceitar os Termos de Uso pra continuar.');
+      return;
+    }
+
+    const btn = document.getElementById('btnCriarSubmit');
+    const txt = document.getElementById('txtCriarSubmit');
+    btn.disabled = true; txt.innerHTML = '<span class="spinner"></span>';
+    try {
+      await window.AposteiAuth.registerWithEmail(dados);
+      window.location.href = destinoPosLogin();
+    } catch (e) {
+      mostrarErro('erroCriar', mensagemErro(e));
+      btn.disabled = false; txt.textContent = 'Criar conta';
+    }
+  });
+</script>
+</body>
+</html>

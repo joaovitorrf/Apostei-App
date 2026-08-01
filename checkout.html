@@ -685,6 +685,8 @@ table.data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; mi
 .login-modal-user .info strong { display: block; font-size: 0.92rem; color: var(--preto); }
 .login-modal-user .info span { font-size: 0.82rem; color: var(--cinza); }
 </style>
+<script type="module" src="js/firebase-config.js"></script>
+<script type="module" src="js/auth.js"></script>
 </head>
 <body data-page="checkout">
 <a href="#main" class="skip-link">Pular para o conteúdo</a>
@@ -695,7 +697,7 @@ table.data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; mi
       Apostei.app
     </a>
     <div class="nav-publica-actions">
-      <a href="dashboard.html" class="btn btn-outline btn-sm" id="btnEntrarPublico">Entrar</a>
+      <a href="login.html" class="btn btn-outline btn-sm" id="btnEntrarPublico">Entrar</a>
       <a href="index.html#produtos" class="btn btn-primary btn-sm">Criar o meu</a>
     </div>
   </div>
@@ -1038,10 +1040,12 @@ function estaLogado() {
   try { return !!localStorage.getItem('apostei_user'); } catch (e) { return false; }
 }
 function iniciarSessaoMock() {
-  try { localStorage.setItem('apostei_user', JSON.stringify(MOCK_USER)); } catch (e) {}
+  // Fase 2: login real com Google via Firebase (nome mantido por compatibilidade com o resto do código)
+  return window.AposteiAuth.signInWithGoogle();
 }
 function encerrarSessaoMock() {
-  try { localStorage.removeItem('apostei_user'); } catch (e) {}
+  // Fase 2: logout real do Firebase (nome mantido por compatibilidade com o resto do código)
+  return window.AposteiAuth.signOutUser();
 }
 
 /* ---------- Formatação ---------- */
@@ -1455,17 +1459,35 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 1800);
   });
 
-  document.getElementById('btnLoginGoogleMock').addEventListener('click', () => {
-    // TODO Fase 2: Firebase Auth signInWithPopup(GoogleAuthProvider)
-    iniciarSessaoMock();
+  document.getElementById('btnLoginGoogleMock').addEventListener('click', async (ev) => {
+    const btnLogin = ev.currentTarget;
+    const textoOriginal = btnLogin.textContent;
+    btnLogin.disabled = true;
+    btnLogin.textContent = 'Conectando...';
+    try {
+      const { precisaCompletarCadastro } = await iniciarSessaoMock();
+      if (precisaCompletarCadastro) {
+        // primeiro login Google: guarda a campanha pendente e manda completar o cadastro antes de voltar
+        window.location.href = 'completar-cadastro.html?redirect=checkout.html';
+        return;
+      }
+    } catch (e) {
+      btnLogin.disabled = false;
+      btnLogin.textContent = textoOriginal;
+      if (e && e.code !== 'auth/popup-closed-by-user') {
+        alert('Não foi possível conectar com o Google. Tente novamente.');
+      }
+      return;
+    }
 
+    const usuarioReal = getMockUser();
     const slug = gerarSlug(campanha.nome) + '-' + Math.random().toString(36).slice(2, 6);
     const prefixo = campanha.tipo === 'bolao' ? 'b' : 'r';
     const campanhaConfirmada = Object.assign({}, campanha, {
       id: (campanha.tipo === 'bolao' ? 'bolao_' : 'rifa_') + Math.random().toString(36).slice(2, 9),
       slug: slug,
       linkConvite: `apostei.app/${prefixo}/${slug}`,
-      criadorId: MOCK_USER.uid,
+      criadorId: usuarioReal.uid,
       status: 'ativo',
       criadoEm: new Date().toISOString()
     });

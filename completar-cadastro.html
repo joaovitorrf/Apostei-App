@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0D1117">
+
+<title>Complete seu cadastro — Apostei.app</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="img/favicon.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --verde: #00A754; --verde-escuro: #007A3D; --preto: #0D1117;
+  --cinza-escuro: #2D3748; --cinza: #718096; --cinza-claro: #F7FAFC;
+  --branco: #FFFFFF; --borda: #E2E8F0; --vermelho: #E53E3E;
+  --font-display: 'Space Grotesk', sans-serif; --font-body: 'Inter', sans-serif;
+  --radius-card: 20px; --radius-btn: 10px; --radius-input: 10px;
+  --shadow-modal: 0 24px 64px rgba(13,17,23,0.4);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; font-family: var(--font-body);
+  background: radial-gradient(1200px 600px at 50% -10%, rgba(0,167,84,0.25), transparent), var(--preto);
+  color: var(--preto); display: flex; flex-direction: column; align-items: center; padding: 2rem 1.25rem 3rem;
+}
+h1 { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.01em; }
+.topo { display: flex; align-items: center; gap: 0.6rem; margin: 0.5rem 0 2rem; }
+.topo img { height: 28px; width: auto; filter: brightness(0) invert(1); }
+.topo span { font-family: var(--font-display); font-weight: 700; color: var(--branco); font-size: 1.15rem; }
+.card {
+  width: 100%; max-width: 480px; background: var(--branco); border-radius: var(--radius-card);
+  box-shadow: var(--shadow-modal); padding: 2rem 1.75rem;
+}
+@media (min-width: 480px) { .card { padding: 2.5rem 2.25rem; } }
+.perfil-topo { display: flex; align-items: center; gap: 0.9rem; margin-bottom: 1.6rem; }
+.perfil-avatar { width: 52px; height: 52px; border-radius: 50%; background: var(--verde); color: var(--branco);
+  display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 700;
+  font-size: 1.2rem; flex-shrink: 0; overflow: hidden; }
+.perfil-avatar img { width: 100%; height: 100%; object-fit: cover; }
+h1.titulo { font-size: 1.25rem; margin: 0 0 0.15rem; }
+.perfil-topo p { margin: 0; color: var(--cinza); font-size: 0.85rem; }
+.field { margin-bottom: 1.1rem; }
+.field label { display: block; font-size: 0.83rem; font-weight: 600; color: var(--cinza-escuro); margin-bottom: 0.4rem; }
+.input, select.input {
+  width: 100%; padding: 0.8rem 1rem; border-radius: var(--radius-input); border: 1.5px solid var(--borda);
+  background: var(--branco); font-size: 0.93rem; color: var(--preto); font-family: inherit;
+}
+.input:focus { outline: none; border-color: var(--verde); box-shadow: 0 0 0 3px rgba(0,167,84,0.15); }
+select.input {
+  appearance: none; -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23718096' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 1rem center; padding-right: 2.4rem; cursor: pointer;
+}
+.field-row { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+@media (min-width: 420px) { .field-row.two { grid-template-columns: 1fr 1fr; } }
+.checkbox-row { display: flex; align-items: flex-start; gap: 0.6rem; cursor: pointer; margin: 1.2rem 0 1.4rem; }
+.checkbox-row input { margin-top: 3px; }
+.checkbox-row span { font-size: 0.82rem; color: var(--cinza-escuro); line-height: 1.4; }
+.checkbox-row a { color: var(--verde); font-weight: 600; }
+.btn-primary {
+  width: 100%; background: var(--verde); color: var(--branco); border: none; border-radius: var(--radius-btn);
+  padding: 0.9rem 1rem; font-weight: 700; font-size: 0.95rem; box-shadow: 0 4px 14px rgba(0,167,84,0.25);
+  display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+}
+.btn-primary:hover:not(:disabled) { background: var(--verde-escuro); }
+.btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+.spinner { width: 16px; height: 16px; border-radius: 50%; border: 2.2px solid rgba(255,255,255,0.4); border-top-color: currentColor; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.msg-erro { background: #FFF5F5; border: 1px solid #FED7D7; color: var(--vermelho); border-radius: var(--radius-input); padding: 0.75rem 1rem; font-size: 0.85rem; margin-bottom: 1.1rem; display: none; }
+.msg-erro.show { display: block; }
+</style>
+</head>
+<body>
+
+<div class="topo">
+  <img src="img/logo.png" alt="Apostei.app">
+  <span>Apostei.app</span>
+</div>
+
+<div class="card">
+  <div class="perfil-topo">
+    <div class="perfil-avatar" id="avatarGoogle">?</div>
+    <div>
+      <h1 class="titulo">Falta pouco!</h1>
+      <p>Complete seu cadastro pra continuar.</p>
+    </div>
+  </div>
+
+  <div class="msg-erro" id="erroForm"></div>
+
+  <form id="formCompletar" novalidate>
+    <div class="field">
+      <label for="cNome">Nome completo</label>
+      <input class="input" type="text" id="cNome" autocomplete="name" required>
+    </div>
+    <div class="field">
+      <label for="cTelefone">Telefone</label>
+      <input class="input" type="tel" id="cTelefone" placeholder="(00) 00000-0000" autocomplete="tel" required>
+    </div>
+    <div class="field-row two">
+      <div class="field">
+        <label for="cCep">CEP</label>
+        <input class="input" type="text" id="cCep" placeholder="00000-000" inputmode="numeric" required>
+      </div>
+      <div class="field">
+        <label for="cEndereco">Endereço</label>
+        <input class="input" type="text" id="cEndereco" required>
+      </div>
+    </div>
+    <div class="field-row two">
+      <div class="field">
+        <label for="cCidade">Cidade</label>
+        <input class="input" type="text" id="cCidade" required>
+      </div>
+      <div class="field">
+        <label for="cEstado">Estado</label>
+        <select class="input" id="cEstado" required>
+          <option value="">UF</option>
+          <option>AC</option><option>AL</option><option>AP</option><option>AM</option>
+          <option>BA</option><option>CE</option><option>DF</option><option>ES</option>
+          <option>GO</option><option>MA</option><option>MT</option><option>MS</option>
+          <option>MG</option><option>PA</option><option>PB</option><option>PR</option>
+          <option>PE</option><option>PI</option><option>RJ</option><option>RN</option>
+          <option>RS</option><option>RO</option><option>RR</option><option>SC</option>
+          <option>SP</option><option>SE</option><option>TO</option>
+        </select>
+      </div>
+    </div>
+
+    <label class="checkbox-row">
+      <input type="checkbox" id="cTermos" required>
+      <span>Li e aceito os <a href="termos-de-uso.html" target="_blank">Termos de Uso</a> e a <a href="politica-de-privacidade.html" target="_blank">Política de Privacidade</a>.</span>
+    </label>
+
+    <button class="btn-primary" id="btnSalvar" type="submit">
+      <span id="txtSalvar">Salvar e continuar</span>
+    </button>
+  </form>
+</div>
+
+<script type="module" src="js/firebase-config.js"></script>
+<script type="module" src="js/auth.js"></script>
+<script type="module">
+  document.addEventListener('apostei:auth-ready', (ev) => {
+    const { user, perfil } = ev.detail || {};
+    if (!user) {
+      window.location.replace('login.html');
+      return;
+    }
+    if (perfil) {
+      // já tem cadastro completo — não devia estar aqui
+      const params = new URLSearchParams(location.search);
+      window.location.replace(params.get('redirect') || 'dashboard.html');
+      return;
+    }
+    // pré-preenche com o que o Google já sabe
+    document.getElementById('cNome').value = user.displayName || '';
+    const avatarEl = document.getElementById('avatarGoogle');
+    if (user.photoURL) {
+      avatarEl.innerHTML = `<img src="${user.photoURL}" alt="">`;
+    } else {
+      avatarEl.textContent = (user.displayName || user.email || '?').trim().charAt(0).toUpperCase();
+    }
+  }, { once: false });
+
+  function mostrarErro(texto) {
+    const el = document.getElementById('erroForm');
+    el.textContent = texto;
+    el.classList.add('show');
+  }
+
+  document.getElementById('cCep').addEventListener('blur', async (e) => {
+    const cep = e.target.value.replace(/\D/g, '');
+    if (cep.length !== 8) return;
+    try {
+      const resp = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+      const data = await resp.json();
+      if (!data.erro) {
+        if (data.logradouro) document.getElementById('cEndereco').value = data.logradouro;
+        if (data.localidade) document.getElementById('cCidade').value = data.localidade;
+        if (data.uf) document.getElementById('cEstado').value = data.uf;
+      }
+    } catch (err) { /* segue manual */ }
+  });
+
+  document.getElementById('formCompletar').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    document.getElementById('erroForm').classList.remove('show');
+
+    const dados = {
+      nome: document.getElementById('cNome').value.trim(),
+      telefone: document.getElementById('cTelefone').value.trim(),
+      cep: document.getElementById('cCep').value.trim(),
+      endereco: document.getElementById('cEndereco').value.trim(),
+      cidade: document.getElementById('cCidade').value.trim(),
+      estado: document.getElementById('cEstado').value,
+      aceitouTermos: document.getElementById('cTermos').checked
+    };
+    if (!dados.aceitouTermos) {
+      mostrarErro('Você precisa aceitar os Termos de Uso pra continuar.');
+      return;
+    }
+
+    const btn = document.getElementById('btnSalvar');
+    const txt = document.getElementById('txtSalvar');
+    btn.disabled = true; txt.innerHTML = '<span class="spinner"></span>';
+    try {
+      await window.AposteiAuth.completarCadastroGoogle(dados);
+      const params = new URLSearchParams(location.search);
+      window.location.href = params.get('redirect') || 'dashboard.html';
+    } catch (err) {
+      mostrarErro('Não conseguimos salvar seu cadastro. Tente novamente.');
+      btn.disabled = false; txt.textContent = 'Salvar e continuar';
+    }
+  });
+</script>
+</body>
+</html>

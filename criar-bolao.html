@@ -702,6 +702,8 @@ table.data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; mi
 }
 .limite-aviso svg { flex-shrink: 0; margin-top: 1px; }
 </style>
+<script type="module" src="js/firebase-config.js"></script>
+<script type="module" src="js/auth.js"></script>
 </head>
 <body data-page="criar-bolao">
 <a href="#main" class="skip-link">Pular para o conteúdo</a>
@@ -712,7 +714,7 @@ table.data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; mi
       Apostei.app
     </a>
     <div class="nav-publica-actions">
-      <a href="dashboard.html" class="btn btn-outline btn-sm" id="btnEntrarPublico">Entrar</a>
+      <a href="login.html" class="btn btn-outline btn-sm" id="btnEntrarPublico">Entrar</a>
       <a href="index.html#produtos" class="btn btn-primary btn-sm">Criar o meu</a>
     </div>
   </div>
@@ -1134,10 +1136,12 @@ function estaLogado() {
   try { return !!localStorage.getItem('apostei_user'); } catch (e) { return false; }
 }
 function iniciarSessaoMock() {
-  try { localStorage.setItem('apostei_user', JSON.stringify(MOCK_USER)); } catch (e) {}
+  // Fase 2: login real com Google via Firebase (nome mantido por compatibilidade com o resto do código)
+  return window.AposteiAuth.signInWithGoogle();
 }
 function encerrarSessaoMock() {
-  try { localStorage.removeItem('apostei_user'); } catch (e) {}
+  // Fase 2: logout real do Firebase (nome mantido por compatibilidade com o resto do código)
+  return window.AposteiAuth.signOutUser();
 }
 
 /* ---------- Formatação ---------- */

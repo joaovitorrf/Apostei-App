@@ -671,8 +671,10 @@ table.data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; mi
 
 .notif-item { display: flex; align-items: center; justify-content: space-between; gap: 1rem; background: var(--branco); border-radius: var(--radius-card-sm); box-shadow: var(--shadow-card); padding: 1.1rem 1.3rem; margin-bottom: 0.85rem; }
 </style>
+<script type="module" src="js/firebase-config.js"></script>
+<script type="module" src="js/auth.js"></script>
 </head>
-<body data-page="perfil">
+<body data-page="perfil" data-protected="true">
 <a href="#main" class="skip-link">Pular para o conteúdo</a>
 <nav class="navbar" id="navbar">
   <div class="container">
@@ -1065,10 +1067,12 @@ function estaLogado() {
   try { return !!localStorage.getItem('apostei_user'); } catch (e) { return false; }
 }
 function iniciarSessaoMock() {
-  try { localStorage.setItem('apostei_user', JSON.stringify(MOCK_USER)); } catch (e) {}
+  // Fase 2: login real com Google via Firebase (nome mantido por compatibilidade com o resto do código)
+  return window.AposteiAuth.signInWithGoogle();
 }
 function encerrarSessaoMock() {
-  try { localStorage.removeItem('apostei_user'); } catch (e) {}
+  // Fase 2: logout real do Firebase (nome mantido por compatibilidade com o resto do código)
+  return window.AposteiAuth.signOutUser();
 }
 
 /* ---------- Formatação ---------- */
