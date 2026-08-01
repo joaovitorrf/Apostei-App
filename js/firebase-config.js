@@ -1,8 +1,3 @@
-// ============================================================
-// FIREBASE — inicialização central (Fase 2)
-// Este é o ÚNICO lugar do site onde o Firebase é inicializado.
-// Todas as páginas importam este módulo (via <script type="module">).
-// ============================================================
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
 import { getAnalytics, isSupported as analyticsIsSupported } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-analytics.js";
@@ -13,7 +8,7 @@ import {
   ReCaptchaV3Provider
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app-check.js";
 
-// Sua config (a mesma que você me mandou)
+
 const firebaseConfig = {
   apiKey: "AIzaSyBcYXmxTbHHQcB762E2cG5iAg7mshocxZs",
   authDomain: "aposteiapp-2dee3.firebaseapp.com",
@@ -28,14 +23,7 @@ export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 
-// ------------------------------------------------------------
-// App Check (reCAPTCHA v3)
-// TROQUE "SUA_RECAPTCHA_V3_SITE_KEY_AQUI" pela Site Key do reCAPTCHA v3
-// que aparece no Firebase Console em:
-// Build > App Check > Apps > apostei.app (web) > reCAPTCHA v3
-// (é diferente da chave de administração/servidor — é a "site key" pública)
-// ------------------------------------------------------------
-const RECAPTCHA_V3_SITE_KEY = "SUA_RECAPTCHA_V3_SITE_KEY_AQUI";
+const RECAPTCHA_V3_SITE_KEY = "6Lee5XAtAAAAABBhrLnPt6v4L7mIguNULGkK4rbY";
 
 export let appCheck = null;
 try {
@@ -53,7 +41,6 @@ try {
   console.warn("[Apostei] Falha ao inicializar App Check:", e);
 }
 
-// Analytics só funciona em ambiente de navegador com suporte (evita erro em contexto sem cookies etc.)
 export let analytics = null;
 analyticsIsSupported().then((ok) => {
   if (ok) analytics = getAnalytics(app);
