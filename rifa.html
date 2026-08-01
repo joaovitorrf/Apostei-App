@@ -700,6 +700,10 @@ table.data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; mi
 .num-cell[data-comprador]:hover::after { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
 
 .numeros-legenda { display: flex; flex-wrap: wrap; gap: 1.25rem; margin-top: 1.5rem; }
+.compra-opcoes { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-top: 1.25rem; }
+@media (min-width: 640px) { .compra-opcoes { grid-template-columns: 1fr 1fr; } }
+.compra-opcao-card { border: 1.5px solid var(--borda, #E2E8F0); border-radius: 16px; padding: 1.5rem; background: #fff; }
+.compra-opcao-card h3 { margin: 0 0 0.4rem; font-family: var(--font-display); }
 .legenda-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--cinza-escuro); }
 .legenda-swatch { width: 16px; height: 16px; border-radius: 5px; flex-shrink: 0; border: 1.5px solid var(--borda); }
 .legenda-swatch.pago { background: var(--verde); border-color: var(--verde); }
@@ -737,6 +741,7 @@ table.data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; mi
 </style>
 <script type="module" src="js/firebase-config.js"></script>
 <script type="module" src="js/auth.js"></script>
+<script type="module" src="js/reservas.js"></script>
 </head>
 <body data-page="rifa">
 <a href="#main" class="skip-link">Pular para o conteúdo</a>
@@ -786,9 +791,24 @@ table.data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; mi
 
 <section class="rifa-grid-section">
   <div class="container">
-    <h2>Escolhe o seu número</h2>
-    <div class="numeros-grid" id="numerosGrid"></div>
-    <div class="numeros-legenda">
+    <h2>Como você quer participar?</h2>
+    <div class="compra-opcoes">
+      <div class="compra-opcao-card">
+        <h3>Números aleatórios</h3>
+        <p class="field-hint">O jeito mais rápido — a gente escolhe pra você entre os disponíveis.</p>
+        <button type="button" class="btn btn-primary btn-block" id="btnComprarAleatorio">Escolher quantidade</button>
+      </div>
+      <div class="compra-opcao-card">
+        <h3>Um número específico</h3>
+        <p class="field-hint">Tem um número da sorte? Digite e a gente confere na hora.</p>
+        <div class="reserva-qtd-row" style="margin-bottom:0.6rem;">
+          <input type="number" id="numeroEspecificoInput" class="input" placeholder="Ex: 458219" min="1">
+        </div>
+        <button type="button" class="btn btn-outline btn-block" id="btnVerificarNumero">Verificar disponibilidade</button>
+        <p class="field-hint" id="numeroEspecificoResultado" style="margin-top:0.5rem;"></p>
+      </div>
+    </div>
+    <div class="numeros-legenda" style="margin-top:1rem;">
       <span class="legenda-item"><span class="legenda-swatch"></span>Disponível</span>
       <span class="legenda-item"><span class="legenda-swatch reservado"></span>Reservado</span>
       <span class="legenda-item"><span class="legenda-swatch pago"></span>Pago</span>
@@ -1031,36 +1051,36 @@ const MOCK_RANKING = [
   { posicao: 5, nome: 'Carlos Ramos', pontos: 3, acertos: 1 },
 ];
 
-// Tabela de taxas
+// Tabela de taxas (atualizada)
+// Faixas fixas até R$ 20.000; acima disso, 1% do arrecadado, com teto de R$ 2.499,90.
 const TABELA_TAXAS = [
   { min: 0,      max: 100,    taxa: 6.90 },
-  { min: 101,    max: 200,    taxa: 16.90 },
-  { min: 201,    max: 400,    taxa: 26.90 },
-  { min: 401,    max: 700,    taxa: 36.90 },
-  { min: 701,    max: 1000,   taxa: 46.90 },
-  { min: 1001,   max: 2000,   taxa: 65.90 },
-  { min: 2001,   max: 4000,   taxa: 75.90 },
-  { min: 4001,   max: 7000,   taxa: 125.90 },
-  { min: 7001,   max: 10000,  taxa: 195.90 },
-  { min: 10001,  max: 20000,  taxa: 245.90 },
-  { min: 20001,  max: 30000,  taxa: 345.90 },
-  { min: 30001,  max: 50000,  taxa: 645.90 },
-  { min: 50001,  max: 70000,  taxa: 745.90 },
-  { min: 70001,  max: 100000, taxa: 995.90 },
-  { min: 100001, max: 150000, taxa: 1495.90 },
-  { min: 150001, max: Infinity, taxa: 2499.90 }
+  { min: 100.01, max: 200,    taxa: 9.90 },
+  { min: 200.01, max: 500,    taxa: 19.90 },
+  { min: 500.01, max: 1000,   taxa: 29.90 },
+  { min: 1000.01,max: 2000,   taxa: 46.90 },
+  { min: 2000.01,max: 5000,   taxa: 79.90 },
+  { min: 5000.01,max: 10000,  taxa: 149.90 },
+  { min: 10000.01, max: 20000, taxa: 199.90 }
 ];
+const TAXA_PERCENTUAL_ACIMA_DE = 20000; // acima disso, cobra 1% em vez de valor fixo
+const TAXA_PERCENTUAL = 0.01;
+const TAXA_MAXIMA = 2499.90; // teto, não importa quão grande seja a arrecadação
 
 function calcularTaxa(arrecadacao) {
   const faixa = TABELA_TAXAS.find(f => arrecadacao >= f.min && arrecadacao <= f.max);
-  return faixa ? faixa.taxa : 2499.90;
+  if (faixa) return faixa.taxa;
+  if (arrecadacao > TAXA_PERCENTUAL_ACIMA_DE) {
+    return Math.min(arrecadacao * TAXA_PERCENTUAL, TAXA_MAXIMA);
+  }
+  return TAXA_MAXIMA;
 }
 
-// Limites de volume — trava simples em vez de plano VIP.
-// Acima disso, a UI orienta a pessoa a falar com o time em vez de
-// deixar o campo aberto. TODO: revisar limites com base em uso real.
+// Limites de volume.
+// Rifa agora suporta até 10 milhões de números: eles não são pré-criados,
+// só existem quando alguém reserva/compra (ver js/reservas.js e o Worker).
 const LIMITE_PARTICIPANTES_BOLAO = 5000;
-const LIMITE_NUMEROS_RIFA = 10000;
+const LIMITE_NUMEROS_RIFA = 10000000;
 // ============================================================
 // UTILITÁRIOS COMPARTILHADOS — idêntico em todas as páginas
 // ============================================================
@@ -1394,110 +1414,93 @@ document.addEventListener('DOMContentLoaded', () => {
 // ============================================================
 
 let rifaAtual = null;
-let bilhetesState = [];
-let numerosSelecionadosParaReserva = [];
+let vendidosAtual = 0;
 
 function primeiroNome(nomeCompleto) {
   return (nomeCompleto || '').trim().split(' ')[0];
 }
 
-function gerarBilhetesParaRifa(rifa) {
-  // Usa o mock detalhado quando é a rifa "seed"; sintetiza pros demais
-  // mocks pra qualquer rifa do catálogo abrir a grade corretamente.
-  if (rifa.id === 'rifa_xyz456' && typeof MOCK_BILHETES !== 'undefined') {
-    return MOCK_BILHETES.map(b => Object.assign({}, b));
+async function atualizarStatsHeader() {
+  const qtdNumeros = (rifaAtual.fim - rifaAtual.inicio + 1) || 0;
+  try {
+    vendidosAtual = await window.AposteiCampanhas.contarNumerosVendidos(rifaAtual.id);
+  } catch (e) {
+    console.error('[Apostei] Erro ao contar números vendidos:', e);
+    vendidosAtual = 0;
   }
-  const vendidos = rifa.numerosVendidos || 0;
-  const pagos = Math.round(vendidos * 0.7);
-  return Array.from({ length: rifa.qtdNumeros }, (_, i) => {
-    const status = i < pagos ? 'pago' : i < vendidos ? 'reservado' : 'disponivel';
-    return {
-      numero: i + 1,
-      rifaId: rifa.id,
-      status,
-      compradorNome: status !== 'disponivel' ? `Comprador ${i + 1}` : null,
-      compradorTelefone: status !== 'disponivel' ? `(11) 9${String(i).padStart(4, '0')}-0000` : null
-    };
-  });
-}
-
-function renderGradeNumeros() {
-  const grid = document.getElementById('numerosGrid');
-  grid.innerHTML = bilhetesState.map(b => {
-    const classe = b.status === 'pago' ? 'pago' : b.status === 'reservado' ? 'reservado' : '';
-    const tooltip = b.status !== 'disponivel' ? ` data-comprador="${primeiroNome(b.compradorNome)}"` : '';
-    return `<div class="num-cell ${classe}" data-numero="${b.numero}"${tooltip} role="button" tabindex="0" aria-label="Número ${b.numero}, ${b.status}">${String(b.numero).padStart(2, '0')}</div>`;
-  }).join('');
-
-  grid.querySelectorAll('.num-cell').forEach(cell => {
-    const numero = parseInt(cell.getAttribute('data-numero'), 10);
-    const bilhete = bilhetesState.find(b => b.numero === numero);
-    if (bilhete.status === 'disponivel') {
-      cell.addEventListener('click', () => abrirModalReserva(numero));
-      cell.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrirModalReserva(numero); } });
-    }
-  });
-}
-
-function atualizarStatsHeader() {
-  const vendidos = bilhetesState.filter(b => b.status !== 'disponivel').length;
-  const total = bilhetesState.length;
-  const pct = total ? Math.round((vendidos / total) * 100) : 0;
-  document.getElementById('rifaVendidos').textContent = `${vendidos}/${total}`;
+  const pct = qtdNumeros ? Math.round((vendidosAtual / qtdNumeros) * 100) : 0;
+  document.getElementById('rifaVendidos').textContent = `${vendidosAtual}/${qtdNumeros}`;
   document.getElementById('rifaProgressFill').setAttribute('data-progress', pct);
   document.getElementById('rifaProgressFill').style.width = pct + '%';
   document.getElementById('rifaProgressPct').textContent = pct + '%';
 }
 
-function calcularProximosDisponiveis(numeroInicial, quantidade) {
-  const disponiveis = bilhetesState.filter(b => b.status === 'disponivel').map(b => b.numero);
-  const selecionados = [numeroInicial];
-  let cursor = disponiveis.filter(n => n > numeroInicial).sort((a, b) => a - b);
-  let i = 0;
-  while (selecionados.length < quantidade && i < cursor.length) {
-    selecionados.push(cursor[i]);
-    i++;
-  }
-  return selecionados;
-}
+// ---------- Modal (reutilizado pros dois fluxos: aleatório e número específico) ----------
+let modoCompraAtual = 'aleatorio'; // 'aleatorio' | 'especifico'
+let numeroEspecificoEscolhido = null;
 
 function atualizarResumoModal() {
-  const qtd = parseInt(document.getElementById('reservaQtd').value, 10) || 1;
-  numerosSelecionadosParaReserva = calcularProximosDisponiveis(numerosSelecionadosParaReserva[0], qtd);
-  document.getElementById('reservaNumerosSelecionados').textContent =
-    'Números: ' + numerosSelecionadosParaReserva.map(n => '#' + String(n).padStart(2, '0')).join(', ');
-  document.getElementById('reservaTotal').textContent = formatarMoeda(rifaAtual.precoNumero * numerosSelecionadosParaReserva.length);
+  const qtd = modoCompraAtual === 'especifico' ? 1 : (parseInt(document.getElementById('reservaQtd').value, 10) || 1);
+  const label = modoCompraAtual === 'especifico'
+    ? `Número: #${numeroEspecificoEscolhido}`
+    : `${qtd} número${qtd > 1 ? 's' : ''} aleatório${qtd > 1 ? 's' : ''} (a gente sorteia entre os disponíveis)`;
+  document.getElementById('reservaNumerosSelecionados').textContent = label;
+  document.getElementById('reservaTotal').textContent = formatarMoeda(rifaAtual.valorNumero * qtd);
 }
 
-function abrirModalReserva(numero) {
-  numerosSelecionadosParaReserva = [numero];
-  document.getElementById('reservaModalTitle').textContent = `Reservar número #${String(numero).padStart(2, '0')}`;
-  document.getElementById('reservaQtd').value = 1;
-  document.getElementById('reservaPixPara').textContent = MOCK_USER.nome;
+function abrirModalCompraAleatoria() {
+  modoCompraAtual = 'aleatorio';
+  document.getElementById('reservaModalTitle').textContent = 'Reservar números';
+  document.querySelector('[for="reservaQtd"]')?.closest('.field')?.style.removeProperty('display');
   document.getElementById('formReserva').reset();
   document.getElementById('reservaQtd').value = 1;
   atualizarResumoModal();
   window.reservaModal.abrir();
 }
 
+function abrirModalNumeroEspecifico(numero) {
+  modoCompraAtual = 'especifico';
+  numeroEspecificoEscolhido = numero;
+  document.getElementById('reservaModalTitle').textContent = `Reservar número #${numero}`;
+  document.getElementById('formReserva').reset();
+  atualizarResumoModal();
+  window.reservaModal.abrir();
+}
+
+/* ---------- Inicialização comum a toda página ---------- */
 document.addEventListener('DOMContentLoaded', () => {
+  iniciarNavbar();
+  iniciarAvatarDropdown();
+  iniciarReveal();
+  iniciarProgressBars();
+});
+
+document.addEventListener('DOMContentLoaded', async () => {
   const params = new URLSearchParams(window.location.search);
   const slug = params.get('rifa');
-  rifaAtual = MOCK_RIFAS.find(r => r.slug === slug) || MOCK_RIFAS[0];
-  bilhetesState = gerarBilhetesParaRifa(rifaAtual);
+
+  try {
+    rifaAtual = slug ? await window.AposteiCampanhas.buscarCampanhaPorSlug(slug) : null;
+  } catch (e) {
+    console.error('[Apostei] Erro ao buscar rifa:', e);
+  }
+
+  if (!rifaAtual) {
+    document.querySelector('.container').innerHTML = '<div class="empty-state" style="padding:4rem 0;"><h3>Rifa não encontrada</h3><p>O link pode estar errado ou a rifa foi encerrada.</p><a href="index.html" class="btn btn-primary">Voltar pro início</a></div>';
+    return;
+  }
 
   document.title = `${rifaAtual.nome} · Apostei.app`;
   document.getElementById('rifaNome').textContent = rifaAtual.nome;
-  document.getElementById('rifaDescricao').textContent = rifaAtual.descricaoPremio;
-  document.getElementById('rifaPreco').textContent = formatarMoeda(rifaAtual.precoNumero);
-  document.getElementById('rifaDataSorteio').textContent = formatarData(rifaAtual.dataSorteio);
-  document.getElementById('rifaCriterio').textContent = rifaAtual.criterioSorteio;
+  document.getElementById('rifaDescricao').textContent = rifaAtual.descricao || '';
+  document.getElementById('rifaPreco').textContent = formatarMoeda(rifaAtual.valorNumero);
+  document.getElementById('rifaDataSorteio').textContent = formatarData((rifaAtual.sorteio && rifaAtual.sorteio.data) || '');
+  document.getElementById('rifaCriterio').textContent = (rifaAtual.sorteio && rifaAtual.sorteio.criterio) || 'A definir';
   const statusBadge = document.getElementById('rifaStatusBadge');
   statusBadge.textContent = rifaAtual.status === 'ativo' ? 'Ativo' : 'Encerrado';
-  statusBadge.className = 'badge badge-' + rifaAtual.status;
+  statusBadge.className = 'badge badge-' + (rifaAtual.status === 'ativo' ? 'ativo' : 'encerrado');
 
-  renderGradeNumeros();
-  atualizarStatsHeader();
+  await atualizarStatsHeader();
   iniciarProgressBars();
 
   // modal de reserva
@@ -1505,6 +1508,34 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('btnReservarSticky').addEventListener('click', () => {
     document.querySelector('.rifa-grid-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  document.getElementById('btnComprarAleatorio').addEventListener('click', abrirModalCompraAleatoria);
+
+  document.getElementById('btnVerificarNumero').addEventListener('click', async () => {
+    const input = document.getElementById('numeroEspecificoInput');
+    const resultadoEl = document.getElementById('numeroEspecificoResultado');
+    const numero = parseInt(input.value, 10);
+    if (!numero || numero < rifaAtual.inicio || numero > rifaAtual.fim) {
+      resultadoEl.textContent = `Digite um número entre ${rifaAtual.inicio} e ${rifaAtual.fim}.`;
+      resultadoEl.style.color = 'var(--vermelho, #E53E3E)';
+      return;
+    }
+    resultadoEl.textContent = 'Verificando...';
+    resultadoEl.style.color = '';
+    try {
+      const disponivel = await window.AposteiCampanhas.verificarDisponibilidade(rifaAtual.id, numero);
+      if (disponivel) {
+        resultadoEl.textContent = `Número #${numero} está disponível!`;
+        resultadoEl.style.color = 'var(--verde, #00A754)';
+        abrirModalNumeroEspecifico(numero);
+      } else {
+        resultadoEl.textContent = `Número #${numero} já foi reservado. Tenta outro.`;
+        resultadoEl.style.color = 'var(--vermelho, #E53E3E)';
+      }
+    } catch (e) {
+      resultadoEl.textContent = 'Não consegui verificar agora. Tenta de novo.';
+      resultadoEl.style.color = 'var(--vermelho, #E53E3E)';
+    }
   });
 
   mascaraTelefone(document.getElementById('reservaWhats'));
@@ -1516,12 +1547,13 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   document.getElementById('qtdMais').addEventListener('click', () => {
     const el = document.getElementById('reservaQtd');
-    const disponiveis = bilhetesState.filter(b => b.status === 'disponivel').length;
-    el.value = Math.min(disponiveis, parseInt(el.value, 10) + 1);
+    const qtdNumeros = (rifaAtual.fim - rifaAtual.inicio + 1) || 1;
+    const disponiveisAprox = Math.max(1, qtdNumeros - vendidosAtual);
+    el.value = Math.min(disponiveisAprox, 20, parseInt(el.value, 10) + 1); // trava em 20 por pedido, evita loop gigante de tentativas
     atualizarResumoModal();
   });
 
-  document.getElementById('formReserva').addEventListener('submit', (e) => {
+  document.getElementById('formReserva').addEventListener('submit', async (e) => {
     e.preventDefault();
     let ok = true;
     const nome = document.getElementById('reservaNome').value.trim();
@@ -1544,19 +1576,40 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (!ok) return;
 
-    // TODO Fase 2: gravar a reserva no Firestore (subcoleção /bilhetes) em
-    // vez de mutar o array local, e notificar o organizador
-    numerosSelecionadosParaReserva.forEach(numero => {
-      const b = bilhetesState.find(x => x.numero === numero);
-      b.status = 'reservado';
-      b.compradorNome = nome;
-      b.compradorTelefone = document.getElementById('reservaWhats').value;
-    });
+    if (!estaLogado()) {
+      mostrarToast('Você precisa estar logado pra reservar. Redirecionando...', 'info');
+      window.location.href = `login.html?redirect=${encodeURIComponent(location.pathname + location.search)}`;
+      return;
+    }
 
-    renderGradeNumeros();
-    atualizarStatsHeader();
-    window.reservaModal.fechar();
-    mostrarToast(`Número${numerosSelecionadosParaReserva.length > 1 ? 's' : ''} reservado${numerosSelecionadosParaReserva.length > 1 ? 's' : ''}! Aguarda a confirmação.`, 'sucesso');
+    const btnSubmit = document.querySelector('#formReserva button[type="submit"]');
+    const textoOriginal = btnSubmit.textContent;
+    btnSubmit.disabled = true;
+    btnSubmit.textContent = 'Reservando...';
+
+    try {
+      const numerosReservados = [];
+      if (modoCompraAtual === 'especifico') {
+        await window.AposteiCampanhas.reservarNumero(rifaAtual.id, numeroEspecificoEscolhido);
+        numerosReservados.push(numeroEspecificoEscolhido);
+      } else {
+        const qtd = parseInt(document.getElementById('reservaQtd').value, 10) || 1;
+        for (let i = 0; i < qtd; i++) {
+          const resultado = await window.AposteiCampanhas.reservarNumeroAleatorio(rifaAtual);
+          numerosReservados.push(resultado.numero);
+        }
+      }
+      // TODO: gravar nome/WhatsApp do comprador (ex.: numa subcoleção "compradores"
+      // ligada à reserva, ou via Cloud Function) e notificar o organizador.
+      await atualizarStatsHeader();
+      window.reservaModal.fechar();
+      mostrarToast(`Reservado! Número${numerosReservados.length > 1 ? 's' : ''}: ${numerosReservados.join(', ')}. Aguarda a confirmação do pagamento.`, 'sucesso');
+    } catch (err) {
+      mostrarToast(err.message || 'Não conseguimos reservar agora. Tenta de novo.', 'erro');
+    } finally {
+      btnSubmit.disabled = false;
+      btnSubmit.textContent = textoOriginal;
+    }
   });
 });
 </script>

@@ -908,36 +908,36 @@ const MOCK_RANKING = [
   { posicao: 5, nome: 'Carlos Ramos', pontos: 3, acertos: 1 },
 ];
 
-// Tabela de taxas
+// Tabela de taxas (atualizada)
+// Faixas fixas até R$ 20.000; acima disso, 1% do arrecadado, com teto de R$ 2.499,90.
 const TABELA_TAXAS = [
   { min: 0,      max: 100,    taxa: 6.90 },
-  { min: 101,    max: 200,    taxa: 16.90 },
-  { min: 201,    max: 400,    taxa: 26.90 },
-  { min: 401,    max: 700,    taxa: 36.90 },
-  { min: 701,    max: 1000,   taxa: 46.90 },
-  { min: 1001,   max: 2000,   taxa: 65.90 },
-  { min: 2001,   max: 4000,   taxa: 75.90 },
-  { min: 4001,   max: 7000,   taxa: 125.90 },
-  { min: 7001,   max: 10000,  taxa: 195.90 },
-  { min: 10001,  max: 20000,  taxa: 245.90 },
-  { min: 20001,  max: 30000,  taxa: 345.90 },
-  { min: 30001,  max: 50000,  taxa: 645.90 },
-  { min: 50001,  max: 70000,  taxa: 745.90 },
-  { min: 70001,  max: 100000, taxa: 995.90 },
-  { min: 100001, max: 150000, taxa: 1495.90 },
-  { min: 150001, max: Infinity, taxa: 2499.90 }
+  { min: 100.01, max: 200,    taxa: 9.90 },
+  { min: 200.01, max: 500,    taxa: 19.90 },
+  { min: 500.01, max: 1000,   taxa: 29.90 },
+  { min: 1000.01,max: 2000,   taxa: 46.90 },
+  { min: 2000.01,max: 5000,   taxa: 79.90 },
+  { min: 5000.01,max: 10000,  taxa: 149.90 },
+  { min: 10000.01, max: 20000, taxa: 199.90 }
 ];
+const TAXA_PERCENTUAL_ACIMA_DE = 20000; // acima disso, cobra 1% em vez de valor fixo
+const TAXA_PERCENTUAL = 0.01;
+const TAXA_MAXIMA = 2499.90; // teto, não importa quão grande seja a arrecadação
 
 function calcularTaxa(arrecadacao) {
   const faixa = TABELA_TAXAS.find(f => arrecadacao >= f.min && arrecadacao <= f.max);
-  return faixa ? faixa.taxa : 2499.90;
+  if (faixa) return faixa.taxa;
+  if (arrecadacao > TAXA_PERCENTUAL_ACIMA_DE) {
+    return Math.min(arrecadacao * TAXA_PERCENTUAL, TAXA_MAXIMA);
+  }
+  return TAXA_MAXIMA;
 }
 
-// Limites de volume — trava simples em vez de plano VIP.
-// Acima disso, a UI orienta a pessoa a falar com o time em vez de
-// deixar o campo aberto. TODO: revisar limites com base em uso real.
+// Limites de volume.
+// Rifa agora suporta até 10 milhões de números: eles não são pré-criados,
+// só existem quando alguém reserva/compra (ver js/reservas.js e o Worker).
 const LIMITE_PARTICIPANTES_BOLAO = 5000;
-const LIMITE_NUMEROS_RIFA = 10000;
+const LIMITE_NUMEROS_RIFA = 10000000;
 
 // ============================================================
 // UTILITÁRIOS COMPARTILHADOS — idêntico em todas as páginas
